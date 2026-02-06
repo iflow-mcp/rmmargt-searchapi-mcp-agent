@@ -27,7 +27,7 @@ async def make_searchapi_request(params: Dict[str, Any]) -> Dict[str, Any]:
     """向searchapi.io发送请求并处理错误情况"""
     # 确保API Key被添加到参数中
     params["api_key"] = SEARCHAPI_API_KEY
-    
+
     async with httpx.AsyncClient() as client:
         try:
             response = await client.get(SEARCHAPI_URL, params=params, timeout=30.0)
@@ -41,11 +41,11 @@ async def make_searchapi_request(params: Dict[str, Any]) -> Dict[str, Any]:
             except ValueError:
                 if hasattr(e, 'response') and e.response:
                     error_detail = e.response.text
-            
+
             error_message = f"调用searchapi.io时出错: {e}"
             if error_detail:
                 error_message += f", 详情: {error_detail}"
-            
+
             return {"error": error_message}
         except Exception as e:
             return {"error": f"处理请求时发生未知错误: {e}"}
@@ -57,18 +57,18 @@ async def search_google_maps(query: str, location_ll: str = None) -> Dict[str, A
         "engine": "google_maps",
         "q": query
     }
-    
+
     if location_ll:
         params["ll"] = location_ll
-    
+
     return await make_searchapi_request(params)
 
 @mcp.tool()
 async def search_google_flights(
-    departure_id: str, 
-    arrival_id: str, 
-    outbound_date: str, 
-    flight_type: str = "round_trip", 
+    departure_id: str,
+    arrival_id: str,
+    outbound_date: str,
+    flight_type: str = "round_trip",
     return_date: str = None,
     gl: str = None,
     hl: str = None,
@@ -105,7 +105,7 @@ async def search_google_flights(
         "engine": "google_flights",
         "flight_type": flight_type
     }
-    
+
     # 处理flight_type不同情况下的必填参数
     if flight_type == "multi_city":
         if not multi_city_json:
@@ -115,12 +115,12 @@ async def search_google_flights(
         params["departure_id"] = departure_id
         params["arrival_id"] = arrival_id
         params["outbound_date"] = outbound_date
-        
+
         if flight_type == "round_trip":
             if not return_date:
                 return {"error": "往返行程需要'return_date'参数"}
             params["return_date"] = return_date
-    
+
     # 添加可选参数
     optional_params = {
         "gl": gl,
@@ -152,18 +152,18 @@ async def search_google_flights(
         "departure_token": departure_token,
         "booking_token": booking_token
     }
-    
+
     # 添加有值的可选参数
     for key, value in optional_params.items():
         if value is not None:
             params[key] = value
-    
+
     return await make_searchapi_request(params)
 
 @mcp.tool()
 async def search_google_hotels(
-    q: str, 
-    check_in_date: str, 
+    q: str,
+    check_in_date: str,
     check_out_date: str,
     gl: str = None,
     hl: str = None,
@@ -194,7 +194,7 @@ async def search_google_hotels(
         "check_in_date": check_in_date,
         "check_out_date": check_out_date
     }
-    
+
     # 添加可选参数
     optional_params = {
         "gl": gl,
@@ -219,12 +219,12 @@ async def search_google_hotels(
         "children_ages": children_ages,
         "next_page_token": next_page_token,
     }
-    
+
     # 添加有值的可选参数
     for key, value in optional_params.items():
         if value is not None:
             params[key] = value
-    
+
     return await make_searchapi_request(params)
 
 @mcp.tool()
@@ -243,7 +243,7 @@ async def search_google_maps_reviews(
     params = {
         "engine": "google_maps_reviews",
     }
-    
+
     # 检查必填参数
     if place_id:
         params["place_id"] = place_id
@@ -251,7 +251,7 @@ async def search_google_maps_reviews(
         params["data_id"] = data_id
     else:
         return {"error": "需要提供'place_id'或'data_id'参数"}
-    
+
     # 添加可选参数
     optional_params = {
         "topic_id": topic_id,
@@ -262,12 +262,12 @@ async def search_google_maps_reviews(
         "gl": gl,
         "reviews_limit": reviews_limit
     }
-    
+
     # 添加有值的可选参数
     for key, value in optional_params.items():
         if value is not None:
             params[key] = value
-    
+
     return await make_searchapi_request(params)
 
 @mcp.tool()
@@ -289,7 +289,7 @@ async def search_google_hotels_property(
         "check_in_date": check_in_date,
         "check_out_date": check_out_date
     }
-    
+
     # 添加可选参数
     optional_params = {
         "gl": gl,
@@ -299,12 +299,12 @@ async def search_google_hotels_property(
         "children": children,
         "children_ages": children_ages
     }
-    
+
     # 添加有值的可选参数
     for key, value in optional_params.items():
         if value is not None:
             params[key] = value
-    
+
     return await make_searchapi_request(params)
 
 @mcp.tool()
@@ -334,26 +334,26 @@ async def search_google_flights_calendar(
         "arrival_id": arrival_id,
         "outbound_date": outbound_date
     }
-    
+
     # 往返航班需要return_date
     if flight_type == "round_trip":
         if not return_date:
             return {"error": "往返航班需要'return_date'参数"}
         params["return_date"] = return_date
-    
+
     # 添加日期范围参数
     if outbound_date_start:
         params["outbound_date_start"] = outbound_date_start
-    
+
     if outbound_date_end:
         params["outbound_date_end"] = outbound_date_end
-    
+
     if return_date_start and flight_type == "round_trip":
         params["return_date_start"] = return_date_start
-    
+
     if return_date_end and flight_type == "round_trip":
         params["return_date_end"] = return_date_end
-    
+
     # 添加可选参数
     optional_params = {
         "gl": gl,
@@ -364,17 +364,17 @@ async def search_google_flights_calendar(
         "travel_class": travel_class,
         "stops": stops
     }
-    
+
     # 添加有值的可选参数
     for key, value in optional_params.items():
         if value is not None:
             params[key] = value
-    
+
     return await make_searchapi_request(params)
 
 @mcp.tool()
 async def get_current_time(
-    format: str = "iso", 
+    format: str = "iso",
     days_offset: str = "0",
     return_future_dates: str = "false",
     future_days: str = "7"
@@ -383,17 +383,17 @@ async def get_current_time(
     try:
         # 转换偏移天数
         offset = int(days_offset)
-        
+
         # 获取当前日期时间
         current_dt = datetime.now()
-        
+
         # 应用偏移
         if offset != 0:
             current_dt += timedelta(days=offset)
-        
+
         # 格式化结果
         result = {}
-        
+
         # 基本格式
         if format == "iso":
             result["datetime"] = current_dt.isoformat()
@@ -420,13 +420,13 @@ async def get_current_time(
         else:
             # 默认为ISO格式
             result["datetime"] = current_dt.isoformat()
-            
+
         # 如果需要返回未来日期
         if return_future_dates and return_future_dates.lower() == "true":
             try:
                 days = int(future_days)
                 future_dates = []
-                
+
                 for i in range(1, days + 1):
                     future_dt = current_dt + timedelta(days=i)
                     if format == "iso":
@@ -439,13 +439,13 @@ async def get_current_time(
                         future_dates.append(int(future_dt.timestamp()))
                     else:
                         future_dates.append(future_dt.strftime("%Y-%m-%d"))
-                
+
                 result["future_dates"] = future_dates
             except Exception as e:
                 result["error_future_dates"] = f"计算未来日期时出错: {str(e)}"
-            
+
         return result
-    
+
     except Exception as e:
         return {"error": f"处理时间请求时出错: {str(e)}"}
 
@@ -483,7 +483,7 @@ async def search_google(
         "num": num,
         "page": page
     }
-    
+
     # 添加可选参数
     optional_params = {
         "location": location,
@@ -494,12 +494,12 @@ async def search_google(
         "time_period_min": time_period_min,
         "time_period_max": time_period_max
     }
-    
+
     # 添加有值的可选参数
     for key, value in optional_params.items():
         if value is not None:
             params[key] = value
-    
+
     return await make_searchapi_request(params)
 
 @mcp.tool()
@@ -536,7 +536,7 @@ async def search_google_videos(
         "num": num,
         "page": page
     }
-    
+
     # 添加可选参数
     optional_params = {
         "location": location,
@@ -547,15 +547,19 @@ async def search_google_videos(
         "time_period_min": time_period_min,
         "time_period_max": time_period_max
     }
-    
+
     # 添加有值的可选参数
     for key, value in optional_params.items():
         if value is not None:
             params[key] = value
-    
+
     return await make_searchapi_request(params)
+
+def main():
+    """主入口函数，用于打包后的启动"""
+    mcp.run()
 
 # 如果此脚本被直接运行
 if __name__ == "__main__":
     print("SearchAPI MCP 服务器已启动")
-    mcp.run() 
+    mcp.run()
